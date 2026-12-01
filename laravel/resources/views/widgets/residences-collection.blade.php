@@ -10,6 +10,7 @@
     </div>
   </div>
 
+    <div class="res-index__rail">
     <div class="res-grid">
       @foreach ($residences as $slug => $r)
         <article class="res-card" data-cursor="View" data-status="{{ strtolower($r['status']) }}">
@@ -40,6 +41,9 @@
       @endif
 
       <p class="res-grid__empty">{{ $d['empty_text'] ?? '' }}</p>
+    </div>
+    <button type="button" class="residences__arrow residences__arrow--prev is-hidden" aria-label="Previous residence">←</button>
+    <button type="button" class="residences__arrow residences__arrow--next" aria-label="Next residence">→</button>
     </div>
   </div>
 </section>

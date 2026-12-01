@@ -11,6 +11,7 @@
           </div>
         </div>
 
+        <div class="residences__rail">
         <div class="residences__track">
           @foreach (\App\Models\Residence::featuredForViews() as $slug => $r)
           <article class="res-card" data-cursor="View">
@@ -38,6 +39,9 @@
             <span class="res-card--more__text">{!! cms_html($d['more_text'] ?? '') !!}</span>
             <span class="res-card--more__arrow" aria-hidden="true">→</span>
           </a>
+        </div>
+        <button type="button" class="residences__arrow residences__arrow--prev is-hidden" aria-label="Previous residence">←</button>
+        <button type="button" class="residences__arrow residences__arrow--next" aria-label="Next residence">→</button>
         </div>
       </div>
     </section>

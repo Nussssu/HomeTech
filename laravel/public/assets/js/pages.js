@@ -198,6 +198,56 @@
     });
   });
 
+  /* ---------- Residences collection (mobile): mouse drag + arrows ---------- */
+  if (grid) {
+    const rail = grid.closest('.res-index__rail');
+    const mobile = matchMedia('(max-width: 960px)');
+    const prev = rail && $('.residences__arrow--prev', rail);
+    const next = rail && $('.residences__arrow--next', rail);
+    const cards = () => $$('.res-card', grid).filter(c => !c.classList.contains('is-filtered'));
+    const pos = c => c.getBoundingClientRect().left - grid.getBoundingClientRect().left + grid.scrollLeft;
+    const step = () => { const c = cards(); return c.length > 1 ? pos(c[1]) - pos(c[0]) : grid.clientWidth * .8; };
+    const update = () => {
+      const c = cards();
+      const max = grid.scrollWidth - grid.clientWidth - 4;
+      const start = c[0] ? pos(c[0]) : 0;
+      prev && prev.classList.toggle('is-hidden', !c.length || grid.scrollLeft <= start + 4);
+      next && next.classList.toggle('is-hidden', !c.length || grid.scrollLeft >= max);
+    };
+    prev && prev.addEventListener('click', () => grid.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next && next.addEventListener('click', () => grid.scrollBy({ left: step(), behavior: 'smooth' }));
+    grid.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    $$('.filters button').forEach(b => b.addEventListener('click', () => { grid.scrollLeft = 0; setTimeout(update, 50); }));
+    update();
+
+    let down = false, moved = false, startX = 0, startLeft = 0;
+    grid.addEventListener('pointerdown', e => {
+      if (!mobile.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; startX = e.clientX; startLeft = grid.scrollLeft;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) { moved = true; grid.classList.add('is-dragging'); }
+      if (moved) grid.scrollLeft = startLeft - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      // Settle on the nearest card, then hand back to CSS scroll-snap
+      const max = grid.scrollWidth - grid.clientWidth;
+      const points = cards().map(c => Math.min(max, pos(c)));
+      const target = points.reduce((a, b) => Math.abs(b - grid.scrollLeft) < Math.abs(a - grid.scrollLeft) ? b : a, points[0] ?? 0);
+      grid.scrollTo({ left: target, behavior: 'smooth' });
+      setTimeout(() => grid.classList.remove('is-dragging'), 450);
+      setTimeout(() => { moved = false; }, 0);
+    });
+    grid.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    grid.addEventListener('dragstart', e => { if (mobile.matches) e.preventDefault(); });
+  }
+
   /* ---------- FAQ: one open at a time ---------- */
   $$('.faq').forEach(list => {
     $$('details', list).forEach(d => d.addEventListener('toggle', () => {
@@ -365,7 +415,10 @@
   $$('.statement__ornament, .pillar__art, .benefit svg, .nrb__icon svg, .res-card--more__art, [data-draw]').forEach(el => {
     const paths = $$('path, circle, rect', el);
     if (!paths.length) return;
-    gsap.fromTo(paths, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut', stagger: .004, scrollTrigger: { trigger: el, start: 'top 85%' } });
+    // Principles columns: start as soon as they enter the screen, draw quicker with a fast-in, soft-out ease,
+    // and without GSAP's px rounding (which snapped each line straight from hidden to drawn)
+    const quick = el.classList.contains('pillar__art');
+    gsap.fromTo(paths, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: quick ? 1.2 : 2.2, ease: quick ? 'power3.out' : 'power2.inOut', stagger: quick ? .002 : .004, ...(quick ? { autoRound: false } : {}), scrollTrigger: { trigger: el, start: quick ? 'top 98%' : 'top 85%' } });
   });
 
   /* ---------- Headings & generic reveals ---------- */

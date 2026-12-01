@@ -3,7 +3,7 @@
     @foreach ($d['blocks'] ?? [] as $b)
       <div class="split{{ !empty($b['reverse']) ? ' split--reverse' : '' }}">
         <div class="split__media archwrap">
-          <div class="arch-frame" data-reveal-img><img src="{{ cms_img($b['image'] ?? '') }}" alt="{{ $b['alt'] ?? '' }}" loading="lazy"></div>
+          <div class="arch-frame"><div class="arch-frame__reveal" data-reveal-img><img src="{{ cms_img($b['image'] ?? '') }}" alt="{{ $b['alt'] ?? '' }}" loading="lazy"></div></div>
           @if (($b['caption_left'] ?? '') !== '' || ($b['caption_right'] ?? '') !== '')
             <p class="archwrap__caption"><span>{{ $b['caption_left'] ?? '' }}</span><span>{{ $b['caption_right'] ?? '' }}</span></p>
           @endif

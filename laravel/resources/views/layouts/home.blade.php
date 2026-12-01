@@ -13,5 +13,5 @@
 @endsection
 
 @push('scripts')
-  <script src="{{ asset('assets/js/main.js') }}?v=16"></script>
+  <script src="{{ asset('assets/js/main.js') }}?v=17"></script>
 @endpush

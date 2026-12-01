@@ -83,6 +83,7 @@ return [
         'fields' => [
             'anchor' => ['type' => 'text', 'label' => 'Anchor ID'],
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow', 'default' => 'The {order} Order · {virtue}', 'help' => 'Tokens: {order} {virtue} {residence}.'],
+            'note_title' => ['type' => 'text', 'label' => 'Note heading', 'default' => 'Availability & Pricing', 'help' => 'Small heading above the note. Tokens: {residence} {status}.'],
             'note' => ['type' => 'textarea', 'label' => 'Note under the tags'],
         ],
     ],

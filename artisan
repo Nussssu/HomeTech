@@ -1,0 +1,7 @@
+#!/usr/bin/env php
+<?php
+
+// Root proxy: lets you run `php artisan ...` from D:\homeTech.
+// The real Laravel app lives in the laravel/ folder.
+chdir(__DIR__.'/laravel');
+require __DIR__.'/laravel/artisan';

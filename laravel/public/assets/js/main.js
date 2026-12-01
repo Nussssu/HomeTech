@@ -335,6 +335,55 @@
     w && w.classList.remove('is-invalid');
   });
 
+  /* ---------- Residences (mobile): mouse drag + arrows ---------- */
+  const resTrack = $('.residences__track');
+  if (resTrack) {
+    const mobile = matchMedia('(max-width: 960px)');
+    const prev = $('.residences__arrow--prev');
+    const next = $('.residences__arrow--next');
+    const cards = () => $$('.res-card', resTrack);
+    const step = () => { const c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : resTrack.clientWidth * .8; };
+    const update = () => {
+      const max = resTrack.scrollWidth - resTrack.clientWidth - 4;
+      const firstCard = cards()[0];
+      const start = firstCard ? firstCard.getBoundingClientRect().left - resTrack.getBoundingClientRect().left + resTrack.scrollLeft : 0;
+      prev && prev.classList.toggle('is-hidden', resTrack.scrollLeft <= start + 4);
+      next && next.classList.toggle('is-hidden', resTrack.scrollLeft >= max);
+    };
+    prev && prev.addEventListener('click', () => resTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next && next.addEventListener('click', () => resTrack.scrollBy({ left: step(), behavior: 'smooth' }));
+    resTrack.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+
+    let down = false, moved = false, startX = 0, startLeft = 0;
+    resTrack.addEventListener('pointerdown', e => {
+      if (!mobile.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; startX = e.clientX; startLeft = resTrack.scrollLeft;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) { moved = true; resTrack.classList.add('is-dragging'); }
+      if (moved) resTrack.scrollLeft = startLeft - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      // Settle on the nearest card, then hand back to CSS scroll-snap
+      const base = resTrack.getBoundingClientRect().left - resTrack.scrollLeft;
+      const max = resTrack.scrollWidth - resTrack.clientWidth;
+      const points = cards().map(c => Math.min(max, c.getBoundingClientRect().left - base));
+      const target = points.reduce((a, b) => Math.abs(b - resTrack.scrollLeft) < Math.abs(a - resTrack.scrollLeft) ? b : a, points[0] ?? 0);
+      resTrack.scrollTo({ left: target, behavior: 'smooth' });
+      setTimeout(() => resTrack.classList.remove('is-dragging'), 450);
+      setTimeout(() => { moved = false; }, 0);
+    });
+    resTrack.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    resTrack.addEventListener('dragstart', e => { if (mobile.matches) e.preventDefault(); });
+  }
+
   /* ---------- Intro + scroll animations ---------- */
   const preloader = $('.preloader');
 
