@@ -21,6 +21,11 @@
       <div class="chapters__counter"><span class="chapters__current">01</span> / {{ str_pad(count($chapters), 2, '0', STR_PAD_LEFT) }}</div>
     </div>
 
+    <div class="chapters__nav">
+      <button type="button" class="chapters__arrow chapters__arrow--prev" aria-label="Previous chapter" disabled>←</button>
+      <button type="button" class="chapters__arrow chapters__arrow--next" aria-label="Next chapter">→</button>
+    </div>
+
     <div class="chapters__list">
       @foreach ($chapters as $ch)
         <article class="chapter-item" data-index="{{ $loop->index }}">
@@ -36,6 +41,12 @@
           </div>
           <p class="split__meta">{{ $ch['meta'] ?? '' }}</p>
         </article>
+      @endforeach
+    </div>
+
+    <div class="chapters__dots">
+      @foreach ($chapters as $ch)
+        <button type="button" class="chapters__dot{{ $loop->first ? ' is-active' : '' }}" data-index="{{ $loop->index }}" aria-label="Go to chapter {{ $loop->iteration }}"></button>
       @endforeach
     </div>
   </div>

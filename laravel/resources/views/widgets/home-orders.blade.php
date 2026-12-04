@@ -22,6 +22,11 @@
           <div class="orders__counter"><span class="orders__current">I</span> / {{ $romans[max(count($items), 1) - 1] ?? count($items) }}</div>
         </div>
 
+        <div class="orders__nav">
+          <button type="button" class="orders__arrow orders__arrow--prev" aria-label="Previous order" disabled>←</button>
+          <button type="button" class="orders__arrow orders__arrow--next" aria-label="Next order">→</button>
+        </div>
+
         <div class="orders__list">
           @foreach ($items as $i => $o)
           <article class="order" data-index="{{ $i }}">
@@ -35,6 +40,12 @@
               @endforeach
             </ul>
           </article>
+          @endforeach
+        </div>
+
+        <div class="orders__dots">
+          @foreach ($items as $i => $o)
+          <button type="button" class="orders__dot{{ $i === 0 ? ' is-active' : '' }}" data-index="{{ $i }}" aria-label="Go to {{ $o['name'] ?? ('order ' . ($i + 1)) }}"></button>
           @endforeach
         </div>
       </div>

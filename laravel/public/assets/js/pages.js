@@ -178,6 +178,32 @@
     a.addEventListener('keydown', e => { if (e.key === 'Enter') location.href = a.dataset.href; });
   });
 
+  /* ---------- Principles (About, mobile): one-at-a-time slider ---------- */
+  const pTrack = $('.pillars--slider');
+  if (pTrack) {
+    const pItems = $$('.pillar', pTrack);
+    const pPrev = $('.pillars__arrow--prev');
+    const pNext = $('.pillars__arrow--next');
+    const pDots = $$('.pillars__dot');
+    const pIdx = () => Math.round(pTrack.scrollLeft / (pTrack.clientWidth || 1));
+    const pGo = k => {
+      k = Math.max(0, Math.min(pItems.length - 1, k));
+      pTrack.scrollTo({ left: pItems[k].offsetLeft - pItems[0].offsetLeft, behavior: 'smooth' });
+    };
+    const pSync = () => {
+      const i = pIdx();
+      pDots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (pPrev) pPrev.disabled = i <= 0;
+      if (pNext) pNext.disabled = i >= pItems.length - 1;
+    };
+    pPrev && pPrev.addEventListener('click', () => pGo(pIdx() - 1));
+    pNext && pNext.addEventListener('click', () => pGo(pIdx() + 1));
+    pDots.forEach(d => d.addEventListener('click', () => pGo(+d.dataset.index)));
+    pTrack.addEventListener('scroll', pSync, { passive: true });
+    addEventListener('resize', pSync);
+    pSync();
+  }
+
   /* ---------- Residence filters ---------- */
   const grid = $('.res-grid');
   $$('.filters button').forEach(btn => {
@@ -214,6 +240,34 @@
       prev && prev.classList.toggle('is-hidden', !c.length || grid.scrollLeft <= start + 4);
       next && next.classList.toggle('is-hidden', !c.length || grid.scrollLeft >= max);
     };
+    // Dots (mobile): one per visible card, rebuilt when the filter changes
+    const dotsWrap = rail && $('.res-index__dots', rail);
+    const syncDots = () => {
+      if (!dotsWrap) return;
+      const c = cards(), dots = $$('.res-index__dot', dotsWrap);
+      if (!c.length) return;
+      const max = grid.scrollWidth - grid.clientWidth - 4;
+      const i = grid.scrollLeft >= max ? c.length - 1
+        : c.reduce((b, el, k) => Math.abs(pos(el) - pos(c[0]) - grid.scrollLeft) < Math.abs(pos(c[b]) - pos(c[0]) - grid.scrollLeft) ? k : b, 0);
+      dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+    };
+    const buildDots = () => {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = '';
+      cards().forEach((c, k) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'res-index__dot';
+        d.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+        d.addEventListener('click', () => { const cs = cards(); grid.scrollTo({ left: pos(c) - pos(cs[0]), behavior: 'smooth' }); });
+        dotsWrap.appendChild(d);
+      });
+      syncDots();
+    };
+    buildDots();
+    $$('.filters button').forEach(b => b.addEventListener('click', () => setTimeout(buildDots, 60)));
+    grid.addEventListener('scroll', syncDots, { passive: true });
+    addEventListener('resize', syncDots);
+
     prev && prev.addEventListener('click', () => grid.scrollBy({ left: -step(), behavior: 'smooth' }));
     next && next.addEventListener('click', () => grid.scrollBy({ left: step(), behavior: 'smooth' }));
     grid.addEventListener('scroll', update, { passive: true });
@@ -277,6 +331,61 @@
       entries.forEach(en => { if (en.isIntersecting) setChapter(+en.target.dataset.index); });
     }, { rootMargin: '-45% 0px -45% 0px' });
     chapters.forEach(c => chIO.observe(c));
+  }
+
+  /* ---------- Journey steps (Landowners, mobile): arrows + dots ---------- */
+  const jsTrack = $('.journey .steps');
+  const jsDots = $$('.journey__dot');
+  if (jsTrack && jsDots.length) {
+    const jsSteps = $$('.step', jsTrack);
+    const jsPrev = $('.journey__arrow--prev');
+    const jsNext = $('.journey__arrow--next');
+    const jsPos = k => jsSteps[k].offsetLeft - jsSteps[0].offsetLeft;
+    const jsIdx = () => {
+      if (jsTrack.scrollLeft >= jsTrack.scrollWidth - jsTrack.clientWidth - 4) return jsSteps.length - 1;
+      return jsSteps.reduce((b, _, k) => Math.abs(jsPos(k) - jsTrack.scrollLeft) < Math.abs(jsPos(b) - jsTrack.scrollLeft) ? k : b, 0);
+    };
+    const jsGo = k => {
+      k = Math.max(0, Math.min(jsSteps.length - 1, k));
+      jsTrack.scrollTo({ left: jsPos(k), behavior: 'smooth' });
+    };
+    const jsSync = () => {
+      const i = jsIdx();
+      jsDots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (jsPrev) jsPrev.disabled = i <= 0;
+      if (jsNext) jsNext.disabled = i >= jsSteps.length - 1;
+    };
+    jsPrev && jsPrev.addEventListener('click', () => jsGo(jsIdx() - 1));
+    jsNext && jsNext.addEventListener('click', () => jsGo(jsIdx() + 1));
+    jsDots.forEach(d => d.addEventListener('click', () => jsGo(+d.dataset.index)));
+    jsTrack.addEventListener('scroll', jsSync, { passive: true });
+    addEventListener('resize', jsSync);
+    jsSync();
+  }
+
+  /* ---------- Chapters (mobile): one-at-a-time slider ---------- */
+  const chList = $('.chapters__list');
+  if (chList && chapters.length) {
+    const chPrev = $('.chapters__arrow--prev');
+    const chNext = $('.chapters__arrow--next');
+    const chDots = $$('.chapters__dot');
+    const chIdx = () => Math.round(chList.scrollLeft / (chList.clientWidth || 1));
+    const chGo = k => {
+      k = Math.max(0, Math.min(chapters.length - 1, k));
+      chList.scrollTo({ left: chapters[k].offsetLeft - chapters[0].offsetLeft, behavior: 'smooth' });
+    };
+    const chSync = () => {
+      const i = chIdx();
+      chDots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (chPrev) chPrev.disabled = i <= 0;
+      if (chNext) chNext.disabled = i >= chapters.length - 1;
+    };
+    chPrev && chPrev.addEventListener('click', () => chGo(chIdx() - 1));
+    chNext && chNext.addEventListener('click', () => chGo(chIdx() + 1));
+    chDots.forEach(d => d.addEventListener('click', () => chGo(+d.dataset.index)));
+    chList.addEventListener('scroll', chSync, { passive: true });
+    addEventListener('resize', chSync);
+    chSync();
   }
 
   /* ---------- One form for everyone: "I am a" switches the relevant fields ---------- */
@@ -437,7 +546,9 @@
 
   /* ---------- Images: curtain-up reveal, then gentle parallax ---------- */
   $$('[data-reveal-img]').forEach(el => {
-    gsap.fromTo(el, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 85%' } });
+    // Contact "Visit us" (mobile): drop the clip once revealed (clip + arch mask leaks a hairline at the box edges)
+    const clearClip = el.closest('.visit') && matchMedia('(max-width: 960px)').matches;
+    gsap.fromTo(el, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 85%' }, onComplete: clearClip ? () => { el.style.clipPath = 'none'; } : undefined });
     const img = $('img', el);
     img && gsap.fromTo(img, { scale: 1.3 }, { scale: 1.12, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
   });

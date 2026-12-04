@@ -44,6 +44,7 @@
     </div>
     <button type="button" class="residences__arrow residences__arrow--prev is-hidden" aria-label="Previous residence">←</button>
     <button type="button" class="residences__arrow residences__arrow--next" aria-label="Next residence">→</button>
+    <div class="res-index__dots"></div>
     </div>
   </div>
 </section>

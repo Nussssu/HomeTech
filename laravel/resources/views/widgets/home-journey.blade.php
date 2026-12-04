@@ -6,6 +6,11 @@
           <h2 class="h2 reveal-up">{!! cms_html($d['title'] ?? '') !!}</h2>
         </div>
 
+        <div class="journey__nav">
+          <button type="button" class="journey__arrow journey__arrow--prev" aria-label="Previous step" disabled>←</button>
+          <button type="button" class="journey__arrow journey__arrow--next" aria-label="Next step">→</button>
+        </div>
+
         <ol class="steps">
           @foreach ($d['steps'] ?? [] as $s)
           <li class="step">
@@ -15,6 +20,12 @@
           </li>
           @endforeach
         </ol>
+
+        <div class="journey__dots">
+          @foreach ($d['steps'] ?? [] as $s)
+          <button type="button" class="journey__dot{{ $loop->first ? ' is-active' : '' }}" data-index="{{ $loop->index }}" aria-label="Go to step {{ $loop->iteration }}"></button>
+          @endforeach
+        </div>
 
         @if (($d['nrb_text'] ?? '') !== '')
         <div class="nrb">

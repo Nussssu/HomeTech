@@ -298,6 +298,78 @@
   }, { rootMargin: '-45% 0px -45% 0px' });
   orders.forEach(o => io.observe(o));
 
+  /* ---------- Orders (mobile): one-at-a-time slider ---------- */
+  const ordersList = $('.orders__list');
+  if (ordersList && orders.length) {
+    const oPrev = $('.orders__arrow--prev');
+    const oNext = $('.orders__arrow--next');
+    const oDots = $$('.orders__dot');
+    const idx = () => Math.round(ordersList.scrollLeft / (ordersList.clientWidth || 1));
+    const go = i => {
+      i = Math.max(0, Math.min(orders.length - 1, i));
+      ordersList.scrollTo({ left: orders[i].offsetLeft - orders[0].offsetLeft, behavior: 'smooth' });
+    };
+    const sync = () => {
+      const i = idx();
+      oDots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (oPrev) oPrev.disabled = i <= 0;
+      if (oNext) oNext.disabled = i >= orders.length - 1;
+    };
+    oPrev && oPrev.addEventListener('click', () => go(idx() - 1));
+    oNext && oNext.addEventListener('click', () => go(idx() + 1));
+    oDots.forEach(d => d.addEventListener('click', () => go(+d.dataset.index)));
+    ordersList.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  }
+
+  /* ---------- Smart (mobile): "more tabs" arrow ---------- */
+  const hubTabs = $('.hub__tabs');
+  const hubMore = $('.hub__more:not(.hub__more--prev)');
+  const hubBack = $('.hub__more--prev');
+  if (hubTabs && hubMore) {
+    const hubSync = () => {
+      const atEnd = hubTabs.scrollLeft >= hubTabs.scrollWidth - hubTabs.clientWidth - 4;
+      hubMore.classList.toggle('is-hidden', atEnd);
+      hubBack && hubBack.classList.toggle('is-hidden', !atEnd);
+    };
+    hubMore.addEventListener('click', () => hubTabs.scrollBy({ left: hubTabs.clientWidth * .6, behavior: 'smooth' }));
+    hubBack && hubBack.addEventListener('click', () => hubTabs.scrollBy({ left: -hubTabs.clientWidth * .6, behavior: 'smooth' }));
+    hubTabs.addEventListener('scroll', hubSync, { passive: true });
+    addEventListener('resize', hubSync);
+    hubSync();
+  }
+
+  /* ---------- Journey (mobile): side-by-side slider ---------- */
+  const jTrack = $('.journey .steps');
+  if (jTrack) {
+    const jSteps = $$('.step', jTrack);
+    const jPrev = $('.journey__arrow--prev');
+    const jNext = $('.journey__arrow--next');
+    const jDots = $$('.journey__dot');
+    const pos = k => jSteps[k].offsetLeft - jSteps[0].offsetLeft;
+    const jIdx = () => {
+      if (jTrack.scrollLeft >= jTrack.scrollWidth - jTrack.clientWidth - 4) return jSteps.length - 1;
+      return jSteps.reduce((b, _, k) => Math.abs(pos(k) - jTrack.scrollLeft) < Math.abs(pos(b) - jTrack.scrollLeft) ? k : b, 0);
+    };
+    const jGo = k => {
+      k = Math.max(0, Math.min(jSteps.length - 1, k));
+      jTrack.scrollTo({ left: pos(k), behavior: 'smooth' });
+    };
+    const jSync = () => {
+      const i = jIdx();
+      jDots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (jPrev) jPrev.disabled = i <= 0;
+      if (jNext) jNext.disabled = i >= jSteps.length - 1;
+    };
+    jPrev && jPrev.addEventListener('click', () => jGo(jIdx() - 1));
+    jNext && jNext.addEventListener('click', () => jGo(jIdx() + 1));
+    jDots.forEach(d => d.addEventListener('click', () => jGo(+d.dataset.index)));
+    jTrack.addEventListener('scroll', jSync, { passive: true });
+    addEventListener('resize', jSync);
+    jSync();
+  }
+
   /* ---------- Form ---------- */
   const form = $('.form');
   form.addEventListener('submit', e => {
@@ -350,6 +422,25 @@
       prev && prev.classList.toggle('is-hidden', resTrack.scrollLeft <= start + 4);
       next && next.classList.toggle('is-hidden', resTrack.scrollLeft >= max);
     };
+    const dotsWrap = $('.residences__dots');
+    if (dotsWrap) {
+      cards().forEach((c, k) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'residences__dot' + (k === 0 ? ' is-active' : '');
+        d.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+        d.addEventListener('click', () => resTrack.scrollTo({ left: c.offsetLeft - cards()[0].offsetLeft, behavior: 'smooth' }));
+        dotsWrap.appendChild(d);
+      });
+      const syncDots = () => {
+        const c = cards(), dots = $$('.residences__dot', dotsWrap);
+        const max = resTrack.scrollWidth - resTrack.clientWidth - 4;
+        let i = resTrack.scrollLeft >= max ? c.length - 1
+          : c.reduce((b, el, k) => Math.abs(el.offsetLeft - c[0].offsetLeft - resTrack.scrollLeft) < Math.abs(c[b].offsetLeft - c[0].offsetLeft - resTrack.scrollLeft) ? k : b, 0);
+        dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      };
+      resTrack.addEventListener('scroll', syncDots, { passive: true });
+      addEventListener('resize', syncDots);
+    }
     prev && prev.addEventListener('click', () => resTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
     next && next.addEventListener('click', () => resTrack.scrollBy({ left: step(), behavior: 'smooth' }));
     resTrack.addEventListener('scroll', update, { passive: true });

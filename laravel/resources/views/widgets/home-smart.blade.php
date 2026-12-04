@@ -127,6 +127,8 @@
               <span class="hub__tab-body"><span class="hub__tab-title">{{ $d['concierge_title'] ?? '' }}</span><span class="hub__tab-desc"><span>{{ $d['concierge_desc'] ?? '' }}</span></span></span>
             </button>
           </div>
+          <button type="button" class="hub__more" aria-label="More features" tabindex="-1"><span>→</span></button>
+          <button type="button" class="hub__more hub__more--prev is-hidden" aria-label="Previous features" tabindex="-1"><span>←</span></button>
         </div>
       </div>
     </section>

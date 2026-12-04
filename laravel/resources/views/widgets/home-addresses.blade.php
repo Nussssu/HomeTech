@@ -11,5 +11,5 @@
           @endforeach
         </ul>
       </div>
-      <div class="addr-float" aria-hidden="true" hidden><img src="" alt=""></div>
+      <div class="addr-float" aria-hidden="true"><img src="" alt=""></div>
     </section>
