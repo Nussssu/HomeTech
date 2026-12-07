@@ -1,6 +1,6 @@
 @php $pSlider = request()->routeIs('about', 'signature'); @endphp
 @include('widgets.partials.open', ['d' => $d])
-  <div class="wrap">
+  <div class="wrap{{ request()->routeIs('about') ? ' pillars-wrap--about' : '' }}">
     @include('widgets.partials.head', ['d' => $d, 'dark' => ($d['background'] ?? '') === 'bg-obsidian'])
 
     @if ($pSlider)

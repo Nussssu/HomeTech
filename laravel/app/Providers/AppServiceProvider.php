@@ -21,5 +21,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Admin → Audit Logs
         \App\Support\Audit::boot();
+
+        // Admin → Ctrl+Z undo of saved changes
+        \App\Support\Undo::boot();
     }
 }

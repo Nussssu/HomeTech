@@ -30,7 +30,7 @@
       @foreach ($chapters as $ch)
         <article class="chapter-item" data-index="{{ $loop->index }}">
           <div class="chapter-item__media archwrap">
-            <div class="arch-frame"><img src="{{ cms_img($ch['image'] ?? '') }}" alt="{{ $ch['alt'] ?? '' }}" loading="lazy"></div>
+            <div class="arch-frame">@if (($ch['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($ch['image_mobile']) }}">@endif<img src="{{ cms_img($ch['image'] ?? '') }}" alt="{{ $ch['alt'] ?? '' }}" loading="lazy">@if (($ch['image_mobile'] ?? '') !== '')</picture>@endif</div>
           </div>
           <p class="split__kicker"><span>{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>{{ $ch['kicker'] ?? '' }}</p>
           <h2 class="h3">{!! cms_html($ch['title'] ?? '') !!}</h2>

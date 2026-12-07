@@ -6,10 +6,10 @@ use App\Cms\Widgets;
 use App\Http\Controllers\Controller;
 use App\Models\Neighbourhood;
 use App\Models\Residence;
+use App\Models\Section;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class NeighbourhoodController extends Controller
 {
@@ -24,17 +24,20 @@ class NeighbourhoodController extends Controller
         ];
     }
 
-    public function index(): View
+    /**
+     * Neighbourhoods have no page of their own: they are managed inside the
+     * "Neighbourhoods list" section of each page that shows them. The old
+     * address opens that section (the home page one first).
+     */
+    public function index(): RedirectResponse
     {
-        return view('admin.neighbourhoods.index', [
-            'items' => Neighbourhood::with('residence')->orderBy('sort')->orderBy('id')->get(),
-        ]);
+        return redirect()->to(self::managerUrl());
     }
 
-    /** "New neighbourhood" opens as a pop-up on the list. */
+    /** "New neighbourhood" opens as a pop-up on the page section. */
     public function create(): RedirectResponse
     {
-        return redirect()->route('admin.neighbourhoods.index')->withInput(['_modal' => 'nb-new']);
+        return redirect()->to(self::managerUrl())->withInput(['_modal' => 'nb-new']);
     }
 
     public function store(Request $request): RedirectResponse
@@ -42,27 +45,58 @@ class NeighbourhoodController extends Controller
         $n = new Neighbourhood(['sort' => (Neighbourhood::max('sort') ?? -1) + 1]);
         $this->save($request, $n);
 
-        return redirect()->route('admin.neighbourhoods.index')->with('ok', $n->name . ' added.');
+        return $this->backTo($request)->with('ok', $n->name . ' added.');
     }
 
-    /** Editing opens as a pop-up on the list. */
+    /** Editing opens as a pop-up on the page section. */
     public function edit(Neighbourhood $neighbourhood): RedirectResponse
     {
-        return redirect()->route('admin.neighbourhoods.index')->withInput(['_modal' => 'nb-' . $neighbourhood->id]);
+        return redirect()->to(self::managerUrl())->withInput(['_modal' => 'nb-' . $neighbourhood->id]);
     }
 
     public function update(Request $request, Neighbourhood $neighbourhood): RedirectResponse
     {
         $this->save($request, $neighbourhood);
 
-        return redirect()->route('admin.neighbourhoods.index')->with('ok', $neighbourhood->name . ' saved.');
+        return $this->backTo($request)->with('ok', $neighbourhood->name . ' saved.');
     }
 
-    public function destroy(Neighbourhood $neighbourhood): RedirectResponse
+    /** Section types whose admin editor manages the neighbourhoods. */
+    public const SECTION_TYPES = ['home-addresses', 'residences-addresses'];
+
+    /** The page section where neighbourhoods are managed (home page first), opened. */
+    public static function managerUrl(): string
+    {
+        $s = Section::whereIn('type', self::SECTION_TYPES)->join('pages', 'pages.id', '=', 'sections.page_id')
+            ->orderByRaw("pages.`key` = 'home' desc")->orderBy('pages.sort')->select('sections.*')->first();
+
+        return $s ? route('admin.pages.edit', $s->page_id) . '#s' . $s->id : route('admin.pages.index');
+    }
+
+    /** Back to the page section the change was made from. */
+    private function backTo(Request $request): RedirectResponse
+    {
+        $to = (string) $request->input('_return', '');
+
+        return str_starts_with($to, url('/admin/')) ? redirect()->to($to) : redirect()->to(self::managerUrl());
+    }
+
+    public function duplicate(Request $request, Neighbourhood $neighbourhood): RedirectResponse
+    {
+        $copy = $neighbourhood->replicate();
+        $copy->name = $neighbourhood->name . ' (copy)';
+        $copy->is_published = false;
+        $copy->sort = (Neighbourhood::max('sort') ?? 0) + 1;
+        $copy->save();
+
+        return $this->backTo($request)->with('ok', 'Neighbourhood copied as hidden.')->withInput(['_modal' => 'nb-' . $copy->id]);
+    }
+
+    public function destroy(Request $request, Neighbourhood $neighbourhood): RedirectResponse
     {
         $neighbourhood->delete();
 
-        return back()->with('ok', $neighbourhood->name . ' deleted.');
+        return $this->backTo($request)->with('ok', $neighbourhood->name . ' deleted.');
     }
 
     public function toggle(Request $request, Neighbourhood $neighbourhood): JsonResponse|RedirectResponse

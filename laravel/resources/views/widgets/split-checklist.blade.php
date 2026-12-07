@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="split">
       <div class="split__media archwrap">
-        <div class="arch-frame" data-reveal-img><img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy"></div>
+        <div class="arch-frame"><div class="arch-frame__reveal" data-reveal-img>@if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif</div></div>
         @if (($d['caption_left'] ?? '') !== '' || ($d['caption_right'] ?? '') !== '')
           <p class="archwrap__caption"><span>{{ $d['caption_left'] ?? '' }}</span><span>{{ $d['caption_right'] ?? '' }}</span></p>
         @endif

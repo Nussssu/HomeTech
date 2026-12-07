@@ -447,6 +447,10 @@
   .pillars__dots { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
   .pillars__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--travertine); cursor: pointer; transition: background .3s, transform .3s; }
   .pillars__dot.is-active { background: var(--ember-deep); transform: scale(1.25); }
+  /* About › Principles heading (mobile): eyebrow + title centred, description justified */
+  .pillars-wrap--about .section-head--split > div { text-align: center; }
+  .pillars-wrap--about .section-head--split .eyebrow { justify-content: center; }
+  .pillars-wrap--about .section-head--split .lede { text-align: justify; max-width: none; }
   .row-item { grid-template-columns: 64px 1fr; gap: 12px 20px; }
   .row-item p { grid-column: 2; }
   .row-item:hover { padding-left: 0; padding-right: 0; }
@@ -504,6 +508,8 @@
   .chapter-item__media { display: block; max-width: 420px; margin-bottom: 32px; }
   /* Chapters (mobile): one at a time, fit to screen, arrows top-right, dots centred below */
   .chapters .section-head { margin-bottom: 20px; }
+  .chapters .section-head--split > div { text-align: center; }
+  .chapters .section-head--split .eyebrow { justify-content: center; }
   .chapters__grid { gap: 0; }
   .chapters__nav { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
   .chapters__arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--obsidian); font-size: 18px; line-height: 1; cursor: pointer; transition: opacity .3s, border-color .3s; }

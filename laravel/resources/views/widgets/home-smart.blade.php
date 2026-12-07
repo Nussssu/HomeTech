@@ -6,7 +6,7 @@
         <div class="hub">
           <div class="hub__stage">
             <div class="hub__scene">
-              <img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy">
+              @if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif
               <div class="hub__tint" aria-hidden="true"></div>
               <div class="hub__vignette" aria-hidden="true"></div>
             </div>

@@ -47,6 +47,10 @@
                 <span class="switch__track"></span>
               </label>
               <div class="icon-row">
+                @if (! empty($def['source']))
+                  @php($isNb = $def['source'] === 'neighbourhoods')
+                  <a class="btn btn--outline btn--sm" href="{{ route($isNb ? 'admin.neighbourhoods.index' : 'admin.residences.index') }}" title="{{ $isNb ? 'Add, edit or reorder neighbourhoods' : 'Add, edit or reorder residences' }}">Manage {{ $isNb ? 'neighbourhoods' : 'residences' }}</a>
+                @endif
                 <button type="button" class="icon-btn" title="Open / close" data-wsec-toggle>@include('admin.partials.icon', ['name' => 'edit'])</button>
                 <button type="button" class="icon-btn" title="Add a section below" data-open-modal="#widget-library" data-after="{{ $s->sort }}">@include('admin.partials.icon', ['name' => 'plus'])</button>
                 <form method="post" action="{{ route('admin.sections.duplicate', $s) }}">@csrf<button type="submit" class="icon-btn" title="Copy">@include('admin.partials.icon', ['name' => 'copy'])</button></form>
@@ -72,6 +76,10 @@
                   <button type="button" class="btn btn--outline btn--sm" data-wsec-toggle>Close</button>
                 </div>
               </form>
+              {{-- Neighbourhoods are managed right here (no separate admin page) --}}
+              @if (in_array($s->type, \App\Http\Controllers\Admin\NeighbourhoodController::SECTION_TYPES, true))
+                @include('admin.neighbourhoods.manage', ['page' => $page, 'section' => $s])
+              @endif
             @endif
           </div>
         @endforeach

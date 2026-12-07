@@ -17,7 +17,8 @@ return [
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow (small heading)'],
             'title' => ['type' => 'html', 'label' => 'Title', 'help' => 'Wrap words in <em>…</em> for the italic accent, <br> for a new line.'],
             'chapters' => ['type' => 'repeater', 'label' => 'Chapters', 'item_label' => 'kicker', 'fields' => [
-                'image' => ['type' => 'image', 'label' => 'Image', 'width' => 'half'],
+                'image' => ['type' => 'image', 'label' => 'Desktop image', 'width' => 'half'],
+                'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
                 'alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'width' => 'half'],
                 'kicker' => ['type' => 'text', 'label' => 'Small heading', 'width' => 'half'],
                 'meta' => ['type' => 'text', 'label' => 'Footer tags', 'placeholder' => 'Lobbies · Living · Baths', 'width' => 'half'],
@@ -61,7 +62,8 @@ return [
         'group' => 'Content',
         'description' => 'Arched image beside a numbered story, followed by a heading and a checklist.',
         'fields' => [
-            'image' => ['type' => 'image', 'label' => 'Image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Desktop image', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'width' => 'half'],
             'caption_left' => ['type' => 'text', 'label' => 'Caption (left)', 'width' => 'half'],
             'caption_right' => ['type' => 'text', 'label' => 'Caption (right)', 'width' => 'half'],
@@ -105,7 +107,8 @@ return [
         'group' => 'Content',
         'description' => 'Arched image beside the sales lounge address and opening hours (from Settings → Contact).',
         'fields' => [
-            'image' => ['type' => 'image', 'label' => 'Image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Desktop image', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'width' => 'half'],
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow (small heading)'],
             'title' => ['type' => 'html', 'label' => 'Title', 'help' => 'Use <em>…</em> for the italic accent, <br> for a new line.'],

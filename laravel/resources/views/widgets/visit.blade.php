@@ -12,7 +12,7 @@
 @include('widgets.partials.open', ['d' => $d])
   <div class="wrap visit">
     <div class="split__media archwrap" style="max-width: 480px">
-      <div class="arch-frame" data-reveal-img><img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy"></div>
+      <div class="arch-frame"><div class="arch-frame__reveal" data-reveal-img>@if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif</div></div>
     </div>
     <div>
       @if (($d['eyebrow'] ?? '') !== '')<p class="eyebrow{{ $dark ? ' eyebrow--light' : '' }}">{{ $d['eyebrow'] }}</p>@endif

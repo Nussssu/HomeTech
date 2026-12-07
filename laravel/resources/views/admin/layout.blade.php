@@ -11,7 +11,6 @@
     'Content Management' => [
       ['admin.pages.index', 'Pages', 'pages', 'admin.pages.*|admin.sections.*'],
       ['admin.residences.index', 'Residences', 'building', 'admin.residences.*'],
-      ['admin.neighbourhoods.index', 'Neighbourhoods', 'map', 'admin.neighbourhoods.*'],
       ['admin.media.index', 'Media Library', 'image', 'admin.media.*'],
       ['admin.menus.edit', 'Menus', 'menu', 'admin.menus.*'],
     ],
@@ -29,6 +28,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="adm-undo" content="{{ \App\Support\Undo::latestLabel() }}" data-url="{{ route('admin.undo') }}">
   <meta name="robots" content="noindex, nofollow">
   <title>@yield('title', 'Admin') · {{ cms('brand.site_name', 'HOME TECH') }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ cms_img(cms('brand.favicon', 'assets/logo/favicon.svg')) }}">

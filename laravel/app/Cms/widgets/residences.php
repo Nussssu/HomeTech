@@ -19,6 +19,7 @@ return [
         'group' => 'Residences',
         'description' => 'Dark section listing every published residence as a card, plus a "coming soon" card.',
         'templates' => ['page'],
+        'source' => 'residences',
         'fields' => [
             'anchor' => ['type' => 'text', 'label' => 'Section anchor ID', 'default' => 'intro', 'width' => 'half'],
             'head_anchor' => ['type' => 'text', 'label' => 'Heading anchor ID', 'default' => 'collection', 'width' => 'half'],
@@ -40,7 +41,7 @@ return [
     'residences-addresses' => [
         'label' => 'Neighbourhoods list',
         'group' => 'Residences',
-        'description' => 'Numbered list of neighbourhoods (from Admin → Neighbourhoods) with a floating image on hover.',
+        'description' => 'Numbered list of neighbourhoods with a floating image on hover. Add, edit and reorder the neighbourhoods below.',
         'templates' => ['page', 'home'],
         'fields' => Fields::head() + [
             'arrow' => ['type' => 'text', 'label' => 'Arrow symbol', 'default' => '→', 'width' => 'half'],
@@ -52,8 +53,9 @@ return [
     'residence-hero' => [
         'label' => 'Residence hero',
         'group' => 'Residence page',
-        'description' => 'Full-screen residence image, name as title, tagline and buttons.',
+        'description' => 'Full-screen residence image, name as title, tagline and buttons. The hero image is set per residence: Admin → Residences → open a residence → Hero image.',
         'templates' => ['residence'],
+        'source' => 'residences',
         'fields' => [
             'alt' => ['type' => 'text', 'label' => 'Image description', 'default' => '{residence} residential tower', 'help' => '{residence} becomes the residence name.'],
             'buttons' => Fields::buttons(),

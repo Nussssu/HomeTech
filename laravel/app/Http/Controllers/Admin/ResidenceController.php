@@ -14,40 +14,66 @@ use Illuminate\View\View;
 
 class ResidenceController extends Controller
 {
+    /** Fields in the same order as the residence detail page, top to bottom (see groups()). */
     public static function fields(): array
     {
         return [
+            // Residence & visibility
             'name' => ['type' => 'text', 'label' => 'Residence name', 'width' => 'half'],
             'slug' => ['type' => 'text', 'label' => 'Web address', 'help' => 'Shown as /residences/<this>. Leave empty to create it from the name.', 'width' => 'half'],
+            'is_published' => ['type' => 'toggle', 'label' => 'Published on the website', 'default' => true, 'width' => 'half'],
+            'is_featured' => ['type' => 'toggle', 'label' => 'Featured on the home page', 'default' => true, 'width' => 'half', 'help' => 'Shows this residence in the home page residences slider.'],
+            'image' => ['type' => 'image', 'label' => 'Card image', 'width' => 'half', 'help' => 'Shown on the residence cards (Residences page, home page slider, "Next residence").'],
+            // 1 · Hero
+            'hero_image' => ['type' => 'image', 'label' => 'Hero image', 'width' => 'half', 'help' => 'Full-screen image at the top of this residence page. Separate from the card image.'],
             'status' => ['type' => 'select', 'label' => 'Status', 'options' => Residence::STATUSES, 'width' => 'third'],
-            'order' => ['type' => 'select', 'label' => 'Classical order', 'options' => Residence::ORDERS, 'width' => 'third'],
-            'area' => ['type' => 'text', 'label' => 'Area', 'placeholder' => 'Gulshan', 'width' => 'third'],
-            'location' => ['type' => 'text', 'label' => 'Full location', 'placeholder' => 'Gulshan 2, Dhaka', 'width' => 'half'],
-            'image' => ['type' => 'image', 'label' => 'Main image', 'width' => 'half'],
             'tagline' => ['type' => 'text', 'label' => 'Tagline'],
-            'summary' => ['type' => 'textarea', 'label' => 'Summary'],
+            // 2 · Key facts
             'facts' => ['type' => 'repeater', 'label' => 'Key facts', 'item_label' => 'label', 'help' => 'The first three appear on the residence card. Keep a fact called "Handover" for the enquiry status line.', 'fields' => [
                 'label' => ['type' => 'text', 'label' => 'Label', 'width' => 'half'],
                 'value' => ['type' => 'text', 'label' => 'Value', 'width' => 'half'],
             ]],
+            // 3 · Overview
+            'order' => ['type' => 'select', 'label' => 'Classical order', 'options' => Residence::ORDERS, 'width' => 'third'],
+            'summary' => ['type' => 'textarea', 'label' => 'Summary'],
+            'features' => ['type' => 'repeater', 'label' => 'Features', 'item_label' => 'text', 'fields' => [
+                'text' => ['type' => 'text', 'label' => 'Feature'],
+            ]],
+            // 4 · Gallery
+            'gallery' => ['type' => 'repeater', 'label' => 'Gallery', 'item_label' => 'image', 'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Image'],
+            ]],
+            // 5 · Residence types
             'units' => ['type' => 'repeater', 'label' => 'Residence types (floor plans)', 'item_label' => 'type', 'fields' => [
                 'type' => ['type' => 'text', 'label' => 'Type', 'width' => 'half'],
                 'beds' => ['type' => 'text', 'label' => 'Beds & baths', 'width' => 'half'],
                 'size' => ['type' => 'text', 'label' => 'Size', 'width' => 'half'],
                 'floors' => ['type' => 'text', 'label' => 'Floors', 'width' => 'half'],
             ]],
-            'features' => ['type' => 'repeater', 'label' => 'Features', 'item_label' => 'text', 'fields' => [
-                'text' => ['type' => 'text', 'label' => 'Feature'],
-            ]],
-            'gallery' => ['type' => 'repeater', 'label' => 'Gallery', 'item_label' => 'image', 'fields' => [
-                'image' => ['type' => 'image', 'label' => 'Image'],
-            ]],
+            // 6 · Location
+            'location' => ['type' => 'text', 'label' => 'Full location', 'placeholder' => 'Gulshan 2, Dhaka', 'width' => 'half', 'help' => 'Also shown in the hero.'],
+            'area' => ['type' => 'text', 'label' => 'Area', 'placeholder' => 'Gulshan', 'width' => 'third'],
             'nearby' => ['type' => 'repeater', 'label' => 'Nearby places', 'item_label' => 'place', 'fields' => [
                 'place' => ['type' => 'text', 'label' => 'Place', 'width' => 'half'],
                 'time' => ['type' => 'text', 'label' => 'Drive time', 'width' => 'half'],
             ]],
-            'is_published' => ['type' => 'toggle', 'label' => 'Published on the website', 'default' => true, 'width' => 'half'],
-            'is_featured' => ['type' => 'toggle', 'label' => 'Featured on the home page', 'default' => true, 'width' => 'half', 'help' => 'Shows this residence in the home page residences slider.'],
+        ];
+    }
+
+    /**
+     * The edit form, one card per part of the residence detail page, in page order.
+     * [title, what it is on the page, field keys]
+     */
+    public static function groups(): array
+    {
+        return [
+            ['Residence', 'Name, web address, card image and where it shows.', ['name', 'slug', 'is_published', 'is_featured', 'image']],
+            ['1 · Hero', 'Full-screen image at the top: name, status, location and tagline.', ['hero_image', 'status', 'tagline']],
+            ['2 · Key facts', 'The row of figures under the hero.', ['facts']],
+            ['3 · Overview', 'Classical order, summary and feature tags.', ['order', 'summary', 'features']],
+            ['4 · Gallery', 'Horizontal image gallery.', ['gallery']],
+            ['5 · Residence types', 'Floor plan cards.', ['units']],
+            ['6 · Location', 'Map side: area, location and drive times to nearby places.', ['location', 'area', 'nearby']],
         ];
     }
 
@@ -72,6 +98,7 @@ class ResidenceController extends Controller
         return view('admin.residences.form', [
             'residence' => new Residence,
             'fields' => self::fields(),
+            'groups' => self::groups(),
             'data' => array_replace(Widgets::defaultsFor(self::fields()), ['status' => 'Upcoming', 'order' => 'corinthian', 'is_published' => false, 'facts' => [['label' => 'Residences', 'value' => ''], ['label' => 'Size', 'value' => ''], ['label' => 'Storeys', 'value' => ''], ['label' => 'Handover', 'value' => '']]]),
         ]);
     }
@@ -89,6 +116,7 @@ class ResidenceController extends Controller
         return view('admin.residences.form', [
             'residence' => $residence,
             'fields' => self::fields(),
+            'groups' => self::groups(),
             'data' => $residence->only(array_keys(self::fields())),
         ]);
     }

@@ -1,6 +1,6 @@
     <!-- ============ LANDOWNERS ============ -->
     <section class="landowners" @if (($d['anchor'] ?? '') !== '') id="{{ $d['anchor'] }}" @endif data-header="dark">
-      <div class="landowners__media"><img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy"></div>
+      <div class="landowners__media">@if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" loading="lazy">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif</div>
       <div class="landowners__veil"></div>
       <div class="wrap landowners__inner">
         <p class="eyebrow eyebrow--light eyebrow--center">{{ $d['eyebrow'] ?? '' }}</p>

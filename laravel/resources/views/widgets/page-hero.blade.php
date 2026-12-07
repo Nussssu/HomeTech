@@ -1,6 +1,6 @@
 @php($buttons = cms_buttons($d['buttons'] ?? []))
 <section class="page-hero{{ !empty($d['short']) ? ' page-hero--short' : '' }}" data-header="dark">
-  <div class="page-hero__media"><img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" fetchpriority="high"></div>
+  <div class="page-hero__media">@if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}" fetchpriority="high">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif</div>
   <div class="page-hero__veil" aria-hidden="true"></div>
 
   <div class="page-hero__inner wrap">

@@ -23,8 +23,8 @@
   window.admToast = toast;
   $$('[data-flash]').forEach(el => toast(el.dataset.flash, el.dataset.type));
 
-  const api = async (url, { method = 'POST', body = null, json = null } = {}) => {
-    const headers = { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  const api = async (url, { method = 'POST', body = null, json = null, extra = {} } = {}) => {
+    const headers = { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...extra };
     if (json) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
     const res = await fetch(url, { method, headers, body, credentials: 'same-origin' });
     let data = {};
@@ -207,6 +207,7 @@
     if (!$('form[data-guard]')) return;
     dirty = true;
     $$('[data-save-state]').forEach(st => { st.classList.add('is-dirty'); $('span', st).textContent = 'You have unsaved changes.'; });
+    $$('[data-undo-btn]').forEach(b => { b.style.display = ''; });
   }
   $$('form[data-guard]').forEach(f => {
     f.addEventListener('input', e => markDirty(e.target));
@@ -225,9 +226,11 @@
     const forms = $$('form[data-guard][data-dirty="1"]');
     if (!forms.length) { toast('No unsaved changes.'); return; }
     btn.classList.add('is-busy');
+    // One undo step for the whole save: Ctrl+Z takes back every form saved here together.
+    const batch = 'all-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
     for (const f of forms) {
       try {
-        await api(f.action.split('#')[0], { body: new FormData(f) });
+        await api(f.action.split('#')[0], { body: new FormData(f), extra: { 'X-Undo-Batch': batch } });
         delete f.dataset.dirty;
       } catch (err) {
         btn.classList.remove('is-busy');
@@ -244,6 +247,55 @@
     }
     dirty = false;
     try { sessionStorage.setItem('adm-toast', 'All changes saved. The live page is updated.'); } catch (e2) { /* storage blocked */ }
+    location.reload();
+  });
+
+  /* ---------- Ctrl+Z / Cmd+Z: undo the latest saved change ----------
+     Inside a text box the browser's own undo keeps working (typing). Outside one,
+     Ctrl+Z takes back the last change that was saved (text, images, rows, deletes…). */
+  const undoMeta = $('meta[name="adm-undo"]');
+  let undoBusy = false;
+  document.addEventListener('keydown', async e => {
+    if (!undoMeta || undoBusy || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+    const t = e.target;
+    if (t && (t.isContentEditable || t.closest('input, textarea, select, [contenteditable]'))) return;
+    if ($('.modal:not([hidden])')) return; // a pop-up is open: leave it alone
+    e.preventDefault();
+    undoSaved();
+  });
+
+  async function undoSaved() {
+    const label = undoMeta && undoMeta.content;
+    if (!label) { toast('Nothing to undo.'); return; }
+    const yes = await confirmBox({
+      title: 'Undo the last saved change?',
+      text: label + (dirty ? ' — unsaved changes on this screen will be lost.' : ''),
+      ok: 'Undo', danger: false,
+    });
+    if (!yes) return;
+    undoBusy = true;
+    try {
+      const r = await api(undoMeta.dataset.url);
+      dirty = false;
+      try { sessionStorage.setItem('adm-toast', r.message); } catch (e2) { /* storage blocked */ }
+      location.reload();
+    } catch (err) {
+      undoBusy = false;
+      toast(err.message, 'error');
+    }
+  }
+
+  // "Undo" beside "Save all changes": shown after any change. With unsaved edits it
+  // puts the screen back to the last save; with none it takes back the last saved change.
+  if (undoMeta && undoMeta.content) $$('[data-undo-btn]').forEach(b => { b.style.display = ''; });
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-undo-btn]') || undoBusy) return;
+    if (!dirty) { undoSaved(); return; }
+    const yes = await confirmBox({ title: 'Undo your unsaved changes?', text: 'Everything changed on this screen since the last save goes back.', ok: 'Undo', danger: false });
+    if (!yes) return;
+    dirty = false;
+    $$('form[data-guard]').forEach(f => f.reset()); // so the browser does not refill the edits on reload
+    try { sessionStorage.setItem('adm-toast', 'Unsaved changes undone.'); } catch (e2) { /* storage blocked */ }
     location.reload();
   });
 
@@ -298,10 +350,13 @@
   $$('[data-sort-url]').forEach(list => {
     if (!window.Sortable) return;
     Sortable.create(list, {
-      handle: '.rep__handle', animation: 180, ghostClass: 'is-ghost', chosenClass: 'is-chosen',
+      // A list inside another (neighbourhoods inside a page section) has its own handle.
+      handle: list.dataset.sortHandle || '.rep__handle', animation: 180, ghostClass: 'is-ghost', chosenClass: 'is-chosen',
       onEnd: async () => {
-        const ids = $$('[data-id]', list).map(el => +el.dataset.id);
-        $$('[data-n]', list).forEach((n, i) => { n.textContent = String(i + 1).padStart(2, '0'); });
+        // Only this list's own rows, never rows of a list nested inside one of them.
+        const rows = $$(':scope > [data-id]', list);
+        const ids = rows.map(el => +el.dataset.id);
+        rows.forEach((el, i) => { const n = $('[data-n]', el); if (n) n.textContent = String(i + 1).padStart(2, '0'); });
         try { toast((await api(list.dataset.sortUrl, { json: { ids } })).message); } catch (err) { toast(err.message, 'error'); }
       }
     });

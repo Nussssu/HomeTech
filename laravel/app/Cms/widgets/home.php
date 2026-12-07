@@ -24,7 +24,8 @@ return [
             'lines' => ['type' => 'repeater', 'label' => 'Title lines', 'item_label' => 'text', 'fields' => [
                 'text' => ['type' => 'html', 'label' => 'Line', 'help' => 'Use <em>…</em> for the italic accent.'],
             ]],
-            'image' => ['type' => 'image', 'label' => 'Building image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Building image (desktop)', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'width' => 'half'],
             'lede' => ['type' => 'textarea', 'label' => 'Intro text'],
             'buttons' => Fields::buttons(),
@@ -78,6 +79,7 @@ return [
         'group' => 'Residences',
         'description' => 'Horizontal scrolling cards of every published residence (from Projects).',
         'templates' => ['home'],
+        'source' => 'featured-residences',
         'fields' => [
             'anchor' => ['type' => 'text', 'label' => 'Anchor ID', 'width' => 'half'],
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow', 'width' => 'half'],
@@ -97,7 +99,8 @@ return [
         'fields' => Fields::head() + [
             'anchor' => ['type' => 'text', 'label' => 'Anchor ID', 'width' => 'half'],
             'status' => ['type' => 'text', 'label' => 'Status bar text', 'width' => 'half'],
-            'image' => ['type' => 'image', 'label' => 'Room image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Room image (desktop)', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description', 'width' => 'half'],
         ]
             + $tab('lighting') + $tab('climate') + $tab('access') + $tab('security') + $tab('energy') + $tab('concierge') + [
@@ -125,7 +128,8 @@ return [
             'title_1' => ['type' => 'html', 'label' => 'Title line 1', 'width' => 'half'],
             'title_2' => ['type' => 'html', 'label' => 'Title line 2', 'width' => 'half'],
             'items' => ['type' => 'repeater', 'label' => 'Chapters', 'item_label' => 'kicker', 'help' => 'Each chapter shows its own image.', 'fields' => [
-                'image' => ['type' => 'image', 'label' => 'Image', 'width' => 'half'],
+                'image' => ['type' => 'image', 'label' => 'Desktop image', 'width' => 'half'],
+                'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
                 'alt' => ['type' => 'text', 'label' => 'Image description', 'width' => 'half'],
                 'kicker' => ['type' => 'text', 'label' => 'Kicker', 'width' => 'half'],
                 'title' => ['type' => 'html', 'label' => 'Title', 'width' => 'half'],
@@ -141,7 +145,7 @@ return [
     'home-addresses' => [
         'label' => 'Neighbourhoods list',
         'group' => 'Residences',
-        'description' => 'Numbered list of neighbourhoods (from Neighbourhoods) with hover image.',
+        'description' => 'Numbered list of neighbourhoods with hover image. Add, edit and reorder the neighbourhoods below.',
         'templates' => ['home'],
         'fields' => Fields::head() + [
             'link' => ['type' => 'toggle', 'label' => 'Link each neighbourhood to its residence'],
@@ -176,7 +180,8 @@ return [
         'fields' => [
             'anchor' => ['type' => 'text', 'label' => 'Anchor ID', 'width' => 'half'],
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow', 'width' => 'half'],
-            'image' => ['type' => 'image', 'label' => 'Background image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Background image (desktop)', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description', 'width' => 'half'],
             'title' => ['type' => 'html', 'label' => 'Title'],
             'lede' => ['type' => 'textarea', 'label' => 'Text'],

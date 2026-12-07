@@ -17,7 +17,7 @@
 @endsection
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('assets/css/pages.css') }}?v=17">
+  <link rel="stylesheet" href="{{ asset('assets/css/pages.css') }}?v=19">
 @endpush
 
 @push('scripts')

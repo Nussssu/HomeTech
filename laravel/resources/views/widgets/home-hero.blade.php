@@ -1,5 +1,8 @@
 @push('head')
-  <link rel="preload" as="image" href="{{ cms_img($d['image'] ?? '') }}" @if (str_ends_with(strtolower((string) ($d['image'] ?? '')), '.webp')) type="image/webp" @endif>
+  <link rel="preload" as="image" href="{{ cms_img($d['image'] ?? '') }}" @if (str_ends_with(strtolower((string) ($d['image'] ?? '')), '.webp')) type="image/webp" @endif @if (($d['image_mobile'] ?? '') !== '') media="(min-width: 961px)" @endif>
+  @if (($d['image_mobile'] ?? '') !== '')
+  <link rel="preload" as="image" href="{{ cms_img($d['image_mobile']) }}" media="(max-width: 960px)" @if (str_ends_with(strtolower((string) $d['image_mobile']), '.webp')) type="image/webp" @endif>
+  @endif
 @endpush
     <!-- ============ HERO ============ -->
     <section class="hero" data-header="dark">
@@ -14,7 +17,7 @@
       </div>
 
       <div class="hero__building">
-        <img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}">
+        @if (($d['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($d['image_mobile']) }}">@endif<img src="{{ cms_img($d['image'] ?? '') }}" alt="{{ $d['alt'] ?? '' }}">@if (($d['image_mobile'] ?? '') !== '')</picture>@endif
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
 

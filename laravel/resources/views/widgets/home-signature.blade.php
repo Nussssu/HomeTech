@@ -4,7 +4,7 @@
       <div class="sig">
         <div class="sig__frames">
           @foreach ($items as $i => $it)
-          <figure class="sig__frame" style="--o:{{ 2 + 2 * $i }}"><img src="{{ cms_img($it['image'] ?? '') }}" alt="{{ $it['alt'] ?? '' }}" @if ($i > 0) loading="lazy" @endif></figure>
+          <figure class="sig__frame" style="--o:{{ 2 + 2 * $i }}">@if (($it['image_mobile'] ?? '') !== '')<picture><source media="(max-width: 960px)" srcset="{{ cms_img($it['image_mobile']) }}">@endif<img src="{{ cms_img($it['image'] ?? '') }}" alt="{{ $it['alt'] ?? '' }}" @if ($i > 0) loading="lazy" @endif>@if (($it['image_mobile'] ?? '') !== '')</picture>@endif</figure>
           @endforeach
         </div>
         <div class="sig__shade" aria-hidden="true"></div>

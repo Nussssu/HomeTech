@@ -9,7 +9,7 @@
   $buttons = cms_buttons($d['buttons'] ?? []);
 @endphp
 <section class="page-hero" data-header="dark">
-  <div class="page-hero__media"><img src="{{ cms_img($residence['image']) }}" alt="{{ str_replace('{residence}', $residence['name'], (string) ($d['alt'] ?? '{residence} residential tower')) }}" fetchpriority="high"></div>
+  <div class="page-hero__media"><img src="{{ cms_img($residence['hero_image'] ?? $residence['image']) }}" alt="{{ str_replace('{residence}', $residence['name'], (string) ($d['alt'] ?? '{residence} residential tower')) }}" fetchpriority="high"></div>
   <div class="page-hero__veil" aria-hidden="true"></div>
 
   <div class="page-hero__inner wrap">

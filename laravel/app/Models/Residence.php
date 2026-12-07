@@ -43,6 +43,7 @@ class Residence extends Model
             'status' => $this->status,
             'order' => $this->order,
             'image' => $this->image,
+            'hero_image' => $this->hero_image ?: $this->image, // detail page hero; the card image if none chosen
             'tagline' => $this->tagline,
             'summary' => $this->summary,
             'facts' => $facts,

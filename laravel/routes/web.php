@@ -20,6 +20,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
 
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::post('undo', Admin\UndoController::class)->name('undo');
 
         // Leads
         Route::get('leads', [Admin\LeadController::class, 'index'])->name('leads.index');
@@ -56,6 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('residences/{residence}/feature', [Admin\ResidenceController::class, 'feature'])->name('residences.feature');
         Route::resource('residences', Admin\ResidenceController::class)->except('show');
         Route::post('neighbourhoods/order', [Admin\NeighbourhoodController::class, 'reorder'])->name('neighbourhoods.reorder');
+        Route::post('neighbourhoods/{neighbourhood}/duplicate', [Admin\NeighbourhoodController::class, 'duplicate'])->name('neighbourhoods.duplicate');
         Route::post('neighbourhoods/{neighbourhood}/toggle', [Admin\NeighbourhoodController::class, 'toggle'])->name('neighbourhoods.toggle');
         Route::resource('neighbourhoods', Admin\NeighbourhoodController::class)->except('show');
 

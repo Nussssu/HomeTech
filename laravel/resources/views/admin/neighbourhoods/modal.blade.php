@@ -10,6 +10,7 @@
     @csrf
     @if ($item->exists) @method('PUT') @endif
     <input type="hidden" name="_modal" value="{{ $modalId }}">
+    @if (! empty($return))<input type="hidden" name="_return" value="{{ $return }}">@endif
     <div class="modal__head">
       <h2 id="{{ $modalId }}-title">{{ $item->exists ? 'Edit ' . $item->name : 'New neighbourhood' }}</h2>
       <button type="button" class="icon-btn" data-close-modal aria-label="Close">✕</button>

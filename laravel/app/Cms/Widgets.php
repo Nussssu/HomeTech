@@ -139,6 +139,11 @@ class Widgets
             }
         }
 
+        // Every image with a mobile slot always has a mobile image: an empty one takes the desktop image.
+        if (isset($fields['image_mobile']) && ($out['image_mobile'] ?? '') === '') {
+            $out['image_mobile'] = $out['image'] ?? '';
+        }
+
         return $out;
     }
 }

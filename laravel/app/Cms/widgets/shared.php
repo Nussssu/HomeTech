@@ -15,7 +15,8 @@ return [
         'description' => 'Full-screen image with breadcrumb, large title, intro and buttons.',
         'templates' => ['page'],
         'fields' => [
-            'image' => ['type' => 'image', 'label' => 'Background image', 'width' => 'half'],
+            'image' => ['type' => 'image', 'label' => 'Background image (desktop)', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'width' => 'half'],
             'lines' => ['type' => 'repeater', 'label' => 'Title lines', 'item_label' => 'text', 'fields' => [
                 'text' => ['type' => 'html', 'label' => 'Line', 'help' => 'Use <em>…</em> for the italic accent.'],
@@ -83,7 +84,8 @@ return [
         'description' => 'Arched image beside a numbered story; add as many blocks as you like.',
         'fields' => Fields::wrapper('bg-parchment') + [
             'blocks' => ['type' => 'repeater', 'label' => 'Blocks', 'item_label' => 'kicker', 'fields' => [
-                'image' => ['type' => 'image', 'label' => 'Image', 'width' => 'half'],
+                'image' => ['type' => 'image', 'label' => 'Desktop image', 'width' => 'half'],
+                'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
                 'alt' => ['type' => 'text', 'label' => 'Image description', 'width' => 'half'],
                 'caption_left' => ['type' => 'text', 'label' => 'Caption (left)', 'width' => 'half'],
                 'caption_right' => ['type' => 'text', 'label' => 'Caption (right)', 'width' => 'half'],
@@ -164,7 +166,8 @@ return [
         'group' => 'Calls to action',
         'description' => 'Full-width image band with title, text and buttons.',
         'fields' => [
-            'image' => ['type' => 'image', 'label' => 'Background image'],
+            'image' => ['type' => 'image', 'label' => 'Background image (desktop)', 'width' => 'half'],
+            'image_mobile' => ['type' => 'image', 'label' => 'Mobile image', 'width' => 'half', 'help' => 'Shown on phones and tablets (960px and below).'],
             'eyebrow' => ['type' => 'text', 'label' => 'Eyebrow'],
             'title' => ['type' => 'html', 'label' => 'Title', 'help' => 'On residence pages, {residence} becomes the residence name.'],
             'lede' => ['type' => 'textarea', 'label' => 'Text', 'help' => 'On residence pages, {residence} becomes the residence name.'],

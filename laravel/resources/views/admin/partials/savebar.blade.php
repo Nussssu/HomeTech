@@ -7,7 +7,11 @@
 <div class="savebar">
   <span class="savebar__state" data-save-state data-clean="{{ $note ?? 'Changes update the live website immediately.' }}"><i></i><span>{{ $note ?? 'Changes update the live website immediately.' }}</span></span>
   @if (! empty($all))
-    <button type="button" class="btn btn--primary" data-save-all>{{ $label }}</button>
+    <div style="display: flex; align-items: center; gap: 10px">
+      {{-- Shown by admin.js once something changed: undoes unsaved edits, or else the last saved change --}}
+      <button type="button" class="btn btn--outline" data-undo-btn style="display: none" title="Undo (Ctrl+Z)">Undo</button>
+      <button type="button" class="btn btn--primary" data-save-all>{{ $label }}</button>
+    </div>
   @else
     <button type="submit" class="btn btn--primary">{{ $label }}</button>
   @endif
